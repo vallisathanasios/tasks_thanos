@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="el" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Tasks Θάνου" />
+  <title>Tasks Θάνου</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes taskOut {
+      0% { opacity: 1; transform: translateX(0) scale(1); }
+      100% { opacity: 0; transform: translateX(14px) scale(0.98); }
+    }
+    .task-completing { animation: taskOut 0.24s ease forwards; pointer-events: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h1 class="font-semibold text-base tracking-tight truncate">Tasks Θάνου</h1>
+        <span id="syncIndicator" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">Cloud</span>
+      </div>
+
+      <!-- View Switcher (Desktop) -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-medium">
+        <button data-view="focus" class="view-btn px-3 py-1.5 rounded-lg transition">Ανά Τομέα</button>
+        <button data-view="parallel" class="view-btn px-3 py-1.5 rounded-lg transition">Παράλληλα</button>
+        <button data-view="calendar" class="view-btn px-3 py-1.5 rounded-lg transition">Ημερολόγιο</button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5">
+        <!-- Archive / Completed Button -->
+        <button id="openArchiveBtn" title="Πραγματοποιηθείσες" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden sm:inline">Πραγματοποιηθείσες</span>
+          <span id="archiveCountBadge" class="text-[11px] px-1.5 py-0.2 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+
+        <!-- Sectors Manager -->
+        <button id="openSectorsBtn" title="Διαχείριση Τομέων" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+          </svg>
+        </button>
+
+        <!-- Sync / Backup Settings -->
+        <button id="openSyncBtn" title="Συγχρονισμός & Αντίγραφο" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+          </svg>
+        </button>
+
+        <!-- Dark Mode -->
+        <button id="themeToggle" title="Εναλλαγή θέματος" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile View Switcher -->
+    <div class="md:hidden px-4 pb-2.5">
+      <div class="grid grid-cols-3 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-medium">
+        <button data-view="focus" class="view-btn py-1.5 rounded-lg transition text-center">Ανά Τομέα</button>
+        <button data-view="parallel" class="view-btn py-1.5 rounded-lg transition text-center">Παράλληλα</button>
+        <button data-view="calendar" class="view-btn py-1.5 rounded-lg transition text-center">Ημερολόγιο</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="appMain" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 pb-20"></main>
+
+  <!-- Archive Modal (Πραγματοποιηθείσες) -->
+  <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-semibold text-base">Πραγματοποιηθείσες Εργασίες</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Ιστορικό ολοκληρωμένων υποχρεώσεων</p>
+        </div>
+        <button data-close="archiveModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="archiveFilters" class="px-5 py-3 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+      <div id="archiveList" class="p-5 overflow-y-auto flex-1 space-y-2"></div>
+
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/50">
+        <span id="archiveFooterCount" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        <button id="clearArchiveBtn" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">Εκκαθάριση όλων</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sectors Manager Modal -->
+  <div id="sectorsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-semibold text-base">Διαχείριση Τομέων</h2>
+        <button data-close="sectorsModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="sectorsManagerList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        <form id="addSectorForm" class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="newSectorName" type="text" placeholder="Νέος τομέας..." required class="flex-1 px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400/40" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium hover:opacity-90">Προσθήκη</button>
+          </div>
+          <div id="colorPickerRow" class="flex items-center gap-2"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar Export Modal -->
+  <div id="calExportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-semibold text-sm">Προσθήκη στο Calendar</h2>
+        <button data-close="calExportModal" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="calExportTitle" class="text-sm font-medium text-slate-700 dark:text-slate-200"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1">Ημερομηνία</label>
+            <input id="calExportDate" type="date" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1">Ώρα (προαιρετικά)</label>
+            <input id="calExportTime" type="time" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button id="openGoogleCalBtn" class="w-full py-2 px-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium hover:opacity-90">Άνοιγμα στο Google Calendar</button>
+          <button id="downloadIcsBtn" class="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">Λήψη αρχείου .ics (Apple / Outlook)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync & Backup Modal -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-semibold text-base">Συγχρονισμός & Δεδομένα</h2>
+        <button data-close="syncModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 text-sm">
+        <!-- Supabase Optional Sync -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-medium text-xs uppercase tracking-wider text-slate-500">Cloud Sync (Supabase)</h3>
+            <span id="cloudStatusText" class="text-[11px] text-slate-400">Τοπική αποθήκευση</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Για αυτόματο συγχρονισμό μεταξύ λάπτοπ και κινητού, βάλε το Project URL και το Anon Key σου (πίνακας <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">tasks_state</code> με στήλες <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">id text primary key</code>, <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">data jsonb</code>).
+          </p>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          <input id="sbKeyInput" type="password" placeholder="Supabase Anon Key" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          <div class="flex gap-2">
+            <button id="saveCloudBtn" class="flex-1 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium">Αποθήκευση & Συγχρονισμός</button>
+            <button id="clearCloudBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800">Αποσύνδεση</button>
+          </div>
+        </div>
+
+        <!-- Local JSON Backup -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <h3 class="font-medium text-xs uppercase tracking-wider text-slate-500">Εξαγωγή / Εισαγωγή (JSON)</h3>
+          <div class="flex gap-2">
+            <button id="exportJsonBtn" class="flex-1 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">Λήψη Αντιγράφου</button>
+            <label class="flex-1 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
+              Εισαγωγή Αρχείου
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (with Undo) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg">
+    <span id="toastMsg"></span>
+    <button id="toastUndoBtn" class="hidden underline underline-offset-2 font-semibold text-sky-300 dark:text-sky-700">Αναίρεση</button>
+  </div>
+
+  <script>
+    // ---------- Palette & Defaults ----------
+    const COLORS = [
+      { id: 'slate', dot: 'bg-slate-500', soft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300', border: 'border-slate-300 dark:border-slate-700' },
+      { id: 'sky', dot: 'bg-sky-500', soft: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300', border: 'border-sky-200 dark:border-sky-800' },
+      { id: 'indigo', dot: 'bg-indigo-500', soft: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-800' },
+      { id: 'emerald', dot: 'bg-emerald-500', soft: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800' },
+      { id: 'amber', dot: 'bg-amber-500', soft: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800' },
+      { id: 'rose', dot: 'bg-rose-500', soft: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-800' },
+      { id: 'violet', dot: 'bg-violet-500', soft: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300', border: 'border-violet-200 dark:border-violet-800' },
+    ];
+
+    const DEFAULT_SECTORS = [
+      { id: 'nemo', name: "Δουλειά 'NEMO'", color: 'sky' },
+      { id: 'phd', name: 'Διδακτορικό', color: 'indigo' },
+      { id: 'proosi', name: 'Πρόωση', color: 'emerald' },
+      { id: 'home', name: 'Σπίτι', color: 'amber' },
+    ];
+
+    const STORAGE_KEY = 'tasks_thanou_v1';
+    const CLOUD_CFG_KEY = 'tasks_thanou_cloud';
+
+    let state = {
+      sectors: [...DEFAULT_SECTORS],
+      tasks: [],
+      view: 'focus', // 'focus' | 'parallel' | 'calendar'
+      activeSectorId: 'nemo',
+      calendarMode: 'week', // 'day' | 'week'
+      calendarDate: toLocalYMD(new Date()),
+      archiveFilter: 'all',
+    };
+
+    let selectedNewColor = 'sky';
+    let calExportTaskId = null;
+    let lastCompletedTaskId = null;
+    let toastTimer = null;
+
+    // ---------- Helpers ----------
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function toLocalYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseYMD(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(ymd, n) {
+      const d = parseYMD(ymd);
+      d.setDate(d.getDate() + n);
+      return toLocalYMD(d);
+    }
+
+    function getMonday(ymd) {
+      const d = parseYMD(ymd);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return toLocalYMD(d);
+    }
+
+    function formatGreekDate(ymd) {
+      if (!ymd) return '';
+      const d = parseYMD(ymd);
+      return d.toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function formatTimestamp(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleDateString('el-GR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getColor(colorId) {
+      return COLORS.find(c => c.id === colorId) || COLORS[0];
+    }
+
+    function getSector(id) {
+      return state.sectors.find(s => s.id === id) || state.sectors[0];
+    }
+
+    function showToast(msg, allowUndo = false) {
+      const el = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMsg');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      msgEl.textContent = msg;
+      undoBtn.classList.toggle('hidden', !allowUndo);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 4200);
+    }
+
+    // ---------- Persistence & Optional Supabase Cloud Sync ----------
+    function getCloudConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null');
+      } catch { return null; }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sectors: state.sectors,
+        tasks: state.tasks,
+        view: state.view,
+        activeSectorId: state.activeSectorId,
+        calendarMode: state.calendarMode,
+      }));
+      pushCloud();
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.sectors) && parsed.sectors.length) state.sectors = parsed.sectors;
+          if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks;
+          if (parsed.view) state.view = parsed.view;
+          if (parsed.activeSectorId && state.sectors.some(s => s.id === parsed.activeSectorId)) {
+            state.activeSectorId = parsed.activeSectorId;
+          } else {
+            state.activeSectorId = state.sectors[0].id;
+          }
+          if (parsed.calendarMode) state.calendarMode = parsed.calendarMode;
+        }
+      } catch {}
+    }
+
+    async function pullCloud() {
+      const cfg = getCloudConfig();
+      if (!cfg?.url || !cfg?.key) return;
+      try {
+        const res = await fetch(`${cfg.url.replace(/\/$/, '')}/rest/v1/tasks_state?id=eq.thanos&select=data`, {
+          headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (rows[0]?.data) {
+          const d = rows[0].data;
+          if (Array.isArray(d.sectors) && d.sectors.length) state.sectors = d.sectors;
+          if (Array.isArray(d.tasks)) state.tasks = d.tasks;
+          if (!state.sectors.some(s => s.id === state.activeSectorId)) state.activeSectorId = state.sectors[0].id;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            sectors: state.sectors, tasks: state.tasks, view: state.view,
+            activeSectorId: state.activeSectorId, calendarMode: state.calendarMode,
+          }));
+          render();
+        }
+        updateCloudUI(true);
+      } catch {}
+    }
+
+    async function pushCloud() {
+      const cfg = getCloudConfig();
+      if (!cfg?.url || !cfg?.key) return;
+      try {
+        await fetch(`${cfg.url.replace(/\/$/, '')}/rest/v1/tasks_state`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: `Bearer ${cfg.key}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates',
+          },
+          body: JSON.stringify({
+            id: 'thanos',
+            data: { sectors: state.sectors, tasks: state.tasks }
+          }),
+        });
+        updateCloudUI(true);
+      } catch {}
+    }
+
+    function updateCloudUI(connected) {
+      document.getElementById('syncIndicator').classList.toggle('hidden', !connected);
+      const status = document.getElementById('cloudStatusText');
+      if (status) status.textContent = connected ? 'Συνδεδεμένο στο Cloud' : 'Τοπική αποθήκευση';
+    }
+
+    // ---------- Task Actions ----------
+    function addTask(sectorId, title, date = '', time = '') {
+      const clean = title.trim();
+      if (!clean) return;
+      state.tasks.unshift({
+        id: uid(),
+        sectorId,
+        title: clean,
+        date: date || '',
+        time: time || '',
+        completed: false,
+        completedAt: null,
+        createdAt: new Date().toISOString(),
+      });
+      saveLocal();
+      render();
+    }
+
+    function completeTask(taskId, rowEl) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const finalize = () => {
+        task.completed = true;
+        task.completedAt = new Date().toISOString();
+        lastCompletedTaskId = task.id;
+        saveLocal();
+        render();
+        showToast('Μεταφέρθηκε στις Πραγματοποιηθείσες', true);
+      };
+      if (rowEl) {
+        rowEl.classList.add('task-completing');
+        setTimeout(finalize, 220);
+      } else {
+        finalize();
+      }
+    }
+
+    function restoreTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.completed = false;
+      task.completedAt = null;
+      saveLocal();
+      render();
+      renderArchive();
+      showToast('Η εργασία επαναφέρθηκε');
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveLocal();
+      render();
+      renderArchive();
+    }
+
+    function updateTaskDate(taskId, newDate, newTime = '') {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.date = newDate;
+      if (newTime !== undefined) task.time = newTime;
+      saveLocal();
+      render();
+    }
+
+    // ---------- Calendar Export (.ics & Google Calendar) ----------
+    function openCalExport(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      calExportTaskId = taskId;
+      document.getElementById('calExportTitle').textContent = task.title;
+      document.getElementById('calExportDate').value = task.date || toLocalYMD(new Date());
+      document.getElementById('calExportTime').value = task.time || '';
+      openModal('calExportModal');
+    }
+
+    function buildCalDates(dateStr, timeStr) {
+      const d = dateStr || toLocalYMD(new Date());
+      const cleanDate = d.replace(/-/g, '');
+      if (!timeStr) {
+        const nextDay = addDays(d, 1).replace(/-/g, '');
+        return { allDay: true, start: cleanDate, end: nextDay };
+      }
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const startObj = parseYMD(d);
+      startObj.setHours(hh, mm, 0, 0);
+      const endObj = new Date(startObj.getTime() + 60 * 60 * 1000);
+      const fmt = dt => dt.getFullYear()
+        + String(dt.getMonth() + 1).padStart(2, '0')
+        + String(dt.getDate()).padStart(2, '0') + 'T'
+        + String(dt.getHours()).padStart(2, '0')
+        + String(dt.getMinutes()).padStart(2, '0') + '00';
+      return { allDay: false, start: fmt(startObj), end: fmt(endObj) };
+    }
+
+    document.getElementById('openGoogleCalBtn').addEventListener('click', () => {
+      const task = state.tasks.find(t => t.id === calExportTaskId);
+      if (!task) return;
+      const d = document.getElementById('calExportDate').value;
+      const t = document.getElementById('calExportTime').value;
+      updateTaskDate(task.id, d, t);
+      const sector = getSector(task.sectorId);
+      const { start, end } = buildCalDates(d, t);
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `[${sector.name}] ${task.title}`,
+        dates: `${start}/${end}`,
+        details: `Tasks Θάνου — Τομέας: ${sector.name}`,
+      });
+      window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank');
+      closeModal('calExportModal');
+    });
+
+    document.getElementById('downloadIcsBtn').addEventListener('click', () => {
+      const task = state.tasks.find(t => t.id === calExportTaskId);
+      if (!task) return;
+      const d = document.getElementById('calExportDate').value;
+      const t = document.getElementById('calExportTime').value;
+      updateTaskDate(task.id, d, t);
+      const sector = getSector(task.sectorId);
+      const { allDay, start, end } = buildCalDates(d, t);
+      const dtStart = allDay ? `DTSTART;VALUE=DATE:${start}` : `DTSTART:${start}`;
+      const dtEnd = allDay ? `DTEND;VALUE=DATE:${end}` : `DTEND:${end}`;
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Tasks Thanou//EL',
+        'BEGIN:VEVENT',
+        `UID:${task.id}@tasksthanou`,
+        dtStart,
+        dtEnd,
+        `SUMMARY:[${sector.name}] ${task.title}`,
+        `DESCRIPTION:Τομέας: ${sector.name}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `task-${task.id}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeModal('calExportModal');
+    });
+
+    // ---------- Rendering Components ----------
+    function renderTaskItem(task, { showSectorBadge = false, compact = false } = {}) {
+      const sector = getSector(task.sectorId);
+      const col = getColor(sector.color);
+      const hasSchedule = Boolean(task.date);
+      const isToday = task.date === toLocalYMD(new Date());
+
+      return `
+        <div class="task-row group flex items-start gap-2.5 ${compact ? 'px-2.5 py-2' : 'px-3.5 py-2.5'} rounded-xl bg-white dark:bg-slate-900 border border-slate-200/75 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition">
+          <button data-complete="${task.id}" title="Ολοκλήρωση" class="mt-0.5 w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:border-emerald-500 dark:hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950 flex items-center justify-center shrink-0 transition"></button>
+          <div class="flex-1 min-w-0">
+            <p class="${compact ? 'text-xs' : 'text-sm'} text-slate-800 dark:text-slate-100 leading-snug break-words">${escapeHtml(task.title)}</p>
+            ${(showSectorBadge || hasSchedule) ? `
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                ${showSectorBadge ? `<span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-md ${col.soft}"><span class="w-1.5 h-1.5 rounded-full ${col.dot}"></span>${escapeHtml(sector.name)}</span>` : ''}
+                ${hasSchedule ? `<span class="text-[11px] ${isToday ? 'text-sky-600 dark:text-sky-400 font-medium' : 'text-slate-400 dark:text-slate-500'}">${formatGreekDate(task.date)}${task.time ? ' · ' + task.time : ''}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+            <button data-cal="${task.id}" title="Προσθήκη στο Calendar" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </button>
+            <button data-del="${task.id}" title="Διαγραφή" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuickAddForm(sectorId, { presetDate = '', compact = false } = {}) {
+      const formId = `qa-${sectorId}-${Math.random().toString(36).slice(2, 6)}`;
+      return `
+        <form data-quickadd="${sectorId}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl ${compact ? 'p-2' : 'p-2.5'} shadow-2xs">
+          <div class="flex items-center gap-2">
+            <input name="title" type="text" placeholder="Νέα υποχρέωση..." autocomplete="off" class="flex-1 bg-transparent ${compact ? 'text-xs' : 'text-sm'} px-1.5 py-1 focus:outline-none placeholder:text-slate-400" />
+            <button type="button" data-toggle-date="${formId}" title="Προαιρετική ημερομηνία" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </button>
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium hover:opacity-90 shrink-0">+</button>
+          </div>
+          <div id="${formId}" class="${presetDate ? 'flex' : 'hidden'} items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <input name="date" type="date" value="${presetDate}" class="flex-1 text-xs px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input name="time" type="time" class="w-24 text-xs px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </form>
+      `;
+    }
+
+    // ---------- Views ----------
+    function renderFocusView() {
+      const activeTasks = state.tasks.filter(t => !t.completed);
+      const sector = getSector(state.activeSectorId);
+      const col = getColor(sector.color);
+      const sectorTasks = activeTasks.filter(t => t.sectorId === sector.id);
+
+      const tabsHtml = state.sectors.map(s => {
+        const c = getColor(s.color);
+        const count = activeTasks.filter(t => t.sectorId === s.id).length;
+        const isActive = s.id === sector.id;
+        return `
+          <button data-select-sector="${s.id}" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition border ${
+            isActive
+              ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white shadow-2xs'
+              : 'bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50'
+          }">
+            <span class="w-2 h-2 rounded-full ${c.dot}"></span>
+            <span>${escapeHtml(s.name)}</span>
+            <span class="text-[11px] px-1.5 rounded-full ${isActive ? 'bg-slate-100 dark:bg-slate-800' : 'opacity-70'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">${tabsHtml}</div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full ${col.dot}"></span>
+              <h2 class="text-lg font-semibold tracking-tight">${escapeHtml(sector.name)}</h2>
+            </div>
+            <span class="text-xs text-slate-400">${sectorTasks.length} ενεργές</span>
+          </div>
+
+          ${renderQuickAddForm(sector.id)}
+
+          <div class="space-y-2">
+            ${sectorTasks.length
+              ? sectorTasks.map(t => renderTaskItem(t)).join('')
+              : `<div class="text-center py-12 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">Καμία εκκρεμότητα στον τομέα «${escapeHtml(sector.name)}».</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderParallelView() {
+      const activeTasks = state.tasks.filter(t => !t.completed);
+      const colsHtml = state.sectors.map(s => {
+        const c = getColor(s.color);
+        const list = activeTasks.filter(t => t.sectorId === s.id);
+        return `
+          <section class="flex flex-col bg-slate-100/70 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/80 rounded-2xl p-3.5 min-w-[280px] flex-1">
+            <div class="flex items-center justify-between mb-3 px-0.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${c.dot} shrink-0"></span>
+                <h3 class="font-semibold text-sm truncate">${escapeHtml(s.name)}</h3>
+              </div>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-500">${list.length}</span>
+            </div>
+            <div class="mb-3">${renderQuickAddForm(s.id, { compact: true })}</div>
+            <div class="space-y-2 flex-1">
+              ${list.length
+                ? list.map(t => renderTaskItem(t, { compact: true })).join('')
+                : `<p class="text-center py-8 text-xs text-slate-400">Καθαρή λίστα</p>`
+              }
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+          ${colsHtml}
+        </div>
+      `;
+    }
+
+    function renderCalendarView() {
+      const activeTasks = state.tasks.filter(t => !t.completed);
+      const unscheduled = activeTasks.filter(t => !t.date);
+      const todayYMD = toLocalYMD(new Date());
+      const isDay = state.calendarMode === 'day';
+
+      let headerLabel = '';
+      if (isDay) {
+        headerLabel = parseYMD(state.calendarDate).toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+      } else {
+        const mon = getMonday(state.calendarDate);
+        const sun = addDays(mon, 6);
+        headerLabel = `${parseYMD(mon).toLocaleDateString('el-GR', { day: 'numeric', month: 'short' })} – ${parseYMD(sun).toLocaleDateString('el-GR', { day: 'numeric', month: 'short' })}`;
+      }
+
+      let calBody = '';
+      if (isDay) {
+        const dayTasks = activeTasks
+          .filter(t => t.date === state.calendarDate)
+          .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+        calBody = `
+          <div class="space-y-4">
+            <form id="calDayQuickAdd" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <select name="sectorId" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                ${state.sectors.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+              </select>
+              <input name="title" type="text" placeholder="Προσθήκη για ${formatGreekDate(state.calendarDate)}..." class="flex-1 min-w-[160px] bg-transparent text-sm px-1.5 py-1 focus:outline-none" />
+              <input name="time" type="time" class="text-xs px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium">Προσθήκη</button>
+            </form>
+
+            <div class="space-y-2">
+              ${dayTasks.length
+                ? dayTasks.map(t => renderTaskItem(t, { showSectorBadge: true })).join('')
+                : `<div class="text-center py-12 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">Καμία προγραμματισμένη υποχρέωση για αυτή τη μέρα.</div>`
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        const mon = getMonday(state.calendarDate);
+        const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+        calBody = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+            ${days.map(ymd => {
+              const dObj = parseYMD(ymd);
+              const isToday = ymd === todayYMD;
+              const list = activeTasks
+                .filter(t => t.date === ymd)
+                .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+              return `
+                <div class="rounded-2xl border ${isToday ? 'border-sky-300 dark:border-sky-700 bg-sky-50/30 dark:bg-sky-950/20' : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60'} p-3 min-h-[160px] flex flex-col">
+                  <button data-goto-day="${ymd}" class="flex items-center justify-between mb-2.5 text-left group">
+                    <span class="text-xs font-medium capitalize ${isToday ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500'}">${dObj.toLocaleDateString('el-GR', { weekday: 'short' })}</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${isToday ? 'bg-sky-600 text-white' : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800'}">${dObj.getDate()}</span>
+                  </button>
+                  <div class="space-y-1.5 flex-1">
+                    ${list.map(t => renderTaskItem(t, { showSectorBadge: true, compact: true })).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <!-- Calendar Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="calPrevBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button id="calTodayBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">Σήμερα</button>
+              <button id="calNextBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <h2 class="ml-1 text-sm sm:text-base font-semibold capitalize">${headerLabel}</h2>
+            </div>
+
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium">
+              <button data-calmode="day" class="px-3 py-1 rounded-lg transition ${isDay ? 'bg-white dark:bg-slate-900 shadow-2xs' : 'text-slate-500'}">Ημέρα</button>
+              <button data-calmode="week" class="px-3 py-1 rounded-lg transition ${!isDay ? 'bg-white dark:bg-slate-900 shadow-2xs' : 'text-slate-500'}">Εβδομάδα</button>
+            </div>
+          </div>
+
+          ${calBody}
+
+          <!-- Unscheduled Section -->
+          <section class="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Χωρίς ημερομηνία (${unscheduled.length})</h3>
+            </div>
+            ${unscheduled.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${unscheduled.map(t => renderTaskItem(t, { showSectorBadge: true, compact: true })).join('')}
+              </div>
+            ` : `<p class="text-xs text-slate-400">Όλες οι ενεργές εργασίες έχουν ημερομηνία.</p>`}
+          </section>
+        </div>
+      `;
+    }
+
+    // ---------- Archive Rendering ----------
+    function renderArchive() {
+      const completed = state.tasks
+        .filter(t => t.completed)
+        .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
+
+      const filtersEl = document.getElementById('archiveFilters');
+      const allBtn = `<button data-arch-filter="all" class="px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${state.archiveFilter === 'all' ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Όλοι (${completed.length})</button>`;
+      const secBtns = state.sectors.map(s => {
+        const cnt = completed.filter(t => t.sectorId === s.id).length;
+        const active = state.archiveFilter === s.id;
+        return `<button data-arch-filter="${s.id}" class="px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${active ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(s.name)} (${cnt})</button>`;
+      }).join('');
+      filtersEl.innerHTML = allBtn + secBtns;
+
+      const filtered = state.archiveFilter === 'all'
+        ? completed
+        : completed.filter(t => t.sectorId === state.archiveFilter);
+
+      const listEl = document.getElementById('archiveList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Δεν υπάρχουν πραγματοποιηθείσες εργασίες εδώ.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(t => {
+          const s = getSector(t.sectorId);
+          const col = getColor(s.color);
+          return `
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
+              <div class="min-w-0">
+                <p class="text-sm text-slate-600 dark:text-slate-300 line-through break-words">${escapeHtml(t.title)}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-md ${col.soft}">
+                    <span class="w-1.5 h-1.5 rounded-full ${col.dot}"></span>${escapeHtml(s.name)}
+                  </span>
+                  <span class="text-[11px] text-slate-400">Ολοκληρώθηκε ${formatTimestamp(t.completedAt)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-restore="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">Επαναφορά</button>
+                <button data-del-arch="${t.id}" title="Οριστική διαγραφή" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('archiveFooterCount').textContent = `${completed.length} συνολικά πραγματοποιηθείσες`;
+    }
+
+    // ---------- Sectors Manager ----------
+    function renderSectorsManager() {
+      const list = document.getElementById('sectorsManagerList');
+      list.innerHTML = state.sectors.map(s => {
+        const col = getColor(s.color);
+        return `
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="w-3 h-3 rounded-full ${col.dot} shrink-0 ml-1"></span>
+            <input data-rename-sector="${s.id}" value="${escapeHtml(s.name)}" class="flex-1 bg-transparent text-sm focus:outline-none" />
+            ${state.sectors.length > 1 ? `
+              <button data-remove-sector="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-200/60 dark:hover:bg-slate-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('colorPickerRow').innerHTML = COLORS.map(c => `
+        <button type="button" data-pick-color="${c.id}" class="w-6 h-6 rounded-full ${c.dot} ${selectedNewColor === c.id ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-slate-100 dark:ring-offset-slate-900' : 'opacity-65 hover:opacity-100'} transition"></button>
+      `).join('');
+    }
+
+    // ---------- Main Render ----------
+    function render() {
+      // Update View Buttons
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        btn.className = `view-btn px-3 py-1.5 rounded-lg transition text-center ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+        }`;
+      });
+
+      // Update Archive Badge
+      const doneCount = state.tasks.filter(t => t.completed).length;
+      document.getElementById('archiveCountBadge').textContent = doneCount;
+
+      // Render View
+      const main = document.getElementById('appMain');
+      if (state.view === 'focus') main.innerHTML = renderFocusView();
+      else if (state.view === 'parallel') main.innerHTML = renderParallelView();
+      else main.innerHTML = renderCalendarView();
+    }
+
+    // ---------- Modals ----------
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // ---------- Event Delegation ----------
+    document.addEventListener('click', e => {
+      const target = e.target.closest('button');
+      if (!target) return;
+
+      if (target.dataset.view) {
+        state.view = target.dataset.view;
+        saveLocal();
+        render();
+      } else if (target.dataset.selectSector) {
+        state.activeSectorId = target.dataset.selectSector;
+        saveLocal();
+        render();
+      } else if (target.dataset.complete) {
+        completeTask(target.dataset.complete, target.closest('.task-row'));
+      } else if (target.dataset.del) {
+        deleteTask(target.dataset.del);
+      } else if (target.dataset.cal) {
+        openCalExport(target.dataset.cal);
+      } else if (target.dataset.toggleDate) {
+        const el = document.getElementById(target.dataset.toggleDate);
+        if (el) { el.classList.toggle('hidden'); el.classList.toggle('flex'); }
+      } else if (target.dataset.calmode) {
+        state.calendarMode = target.dataset.calmode;
+        saveLocal();
+        render();
+      } else if (target.id === 'calPrevBtn') {
+        state.calendarDate = addDays(state.calendarDate, state.calendarMode === 'day' ? -1 : -7);
+        render();
+      } else if (target.id === 'calNextBtn') {
+        state.calendarDate = addDays(state.calendarDate, state.calendarMode === 'day' ? 1 : 7);
+        render();
+      } else if (target.id === 'calTodayBtn') {
+        state.calendarDate = toLocalYMD(new Date());
+        render();
+      } else if (target.dataset.gotoDay) {
+        state.calendarDate = target.dataset.gotoDay;
+        state.calendarMode = 'day';
+        saveLocal();
+        render();
+      } else if (target.dataset.close) {
+        closeModal(target.dataset.close);
+      } else if (target.dataset.archFilter) {
+        state.archiveFilter = target.dataset.archFilter;
+        renderArchive();
+      } else if (target.dataset.restore) {
+        restoreTask(target.dataset.restore);
+      } else if (target.dataset.delArch) {
+        deleteTask(target.dataset.delArch);
+      } else if (target.dataset.pickColor) {
+        selectedNewColor = target.dataset.pickColor;
+        renderSectorsManager();
+      } else if (target.dataset.removeSector) {
+        const id = target.dataset.removeSector;
+        if (state.sectors.length <= 1) return;
+        state.sectors = state.sectors.filter(s => s.id !== id);
+        state.tasks = state.tasks.filter(t => t.sectorId !== id);
+        if (state.activeSectorId === id) state.activeSectorId = state.sectors[0].id;
+        saveLocal();
+        renderSectorsManager();
+        render();
+      }
+    });
+
+    document.addEventListener('submit', e => {
+      const form = e.target;
+      if (form.dataset.quickadd) {
+        e.preventDefault();
+        const fd = new FormData(form);
+        addTask(form.dataset.quickadd, fd.get('title') || '', fd.get('date') || '', fd.get('time') || '');
+      } else if (form.id === 'calDayQuickAdd') {
+        e.preventDefault();
+        const fd = new FormData(form);
+        addTask(fd.get('sectorId'), fd.get('title') || '', state.calendarDate, fd.get('time') || '');
+      } else if (form.id === 'addSectorForm') {
+        e.preventDefault();
+        const input = document.getElementById('newSectorName');
+        const name = input.value.trim();
+        if (!name) return;
+        state.sectors.push({ id: uid(), name, color: selectedNewColor });
+        input.value = '';
+        saveLocal();
+        renderSectorsManager();
+        render();
+      }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.dataset.renameSector) {
+        const s = state.sectors.find(x => x.id === e.target.dataset.renameSector);
+        if (s && e.target.value.trim()) {
+          s.name = e.target.value.trim();
+          saveLocal();
+          render();
+        }
+      }
+    });
+
+    // Header Buttons
+    document.getElementById('openArchiveBtn').addEventListener('click', () => {
+      renderArchive();
+      openModal('archiveModal');
+    });
+
+    document.getElementById('clearArchiveBtn').addEventListener('click', () => {
+      if (!state.tasks.some(t => t.completed)) return;
+      if (confirm('Να διαγραφούν οριστικά όλες οι πραγματοποιηθείσες εργασίες;')) {
+        state.tasks = state.tasks.filter(t => !t.completed);
+        saveLocal();
+        renderArchive();
+        render();
+      }
+    });
+
+    document.getElementById('openSectorsBtn').addEventListener('click', () => {
+      renderSectorsManager();
+      openModal('sectorsModal');
+    });
+
+    document.getElementById('openSyncBtn').addEventListener('click', () => {
+      const cfg = getCloudConfig();
+      document.getElementById('sbUrlInput').value = cfg?.url || '';
+      document.getElementById('sbKeyInput').value = cfg?.key || '';
+      updateCloudUI(Boolean(cfg?.url && cfg?.key));
+      openModal('syncModal');
+    });
+
+    document.getElementById('toastUndoBtn').addEventListener('click', () => {
+      if (lastCompletedTaskId) {
+        restoreTask(lastCompletedTaskId);
+        lastCompletedTaskId = null;
+      }
+    });
+
+    // Cloud Sync & JSON Backup
+    document.getElementById('saveCloudBtn').addEventListener('click', async () => {
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const key = document.getElementById('sbKeyInput').value.trim();
+      if (!url || !key) return;
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key }));
+      await pushCloud();
+      showToast('Συνδέθηκε στο Cloud');
+      closeModal('syncModal');
+    });
+
+    document.getElementById('clearCloudBtn').addEventListener('click', () => {
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      document.getElementById('sbUrlInput').value = '';
+      document.getElementById('sbKeyInput').value = '';
+      updateCloudUI(false);
+      showToast('Αποσυνδέθηκε από το Cloud');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ sectors: state.sectors, tasks: state.tasks }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tasks-thanou-${toLocalYMD(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.sectors)) state.sectors = data.sectors;
+          if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+          state.activeSectorId = state.sectors[0]?.id || 'nemo';
+          saveLocal();
+          render();
+          closeModal('syncModal');
+          showToast('Τα δεδομένα εισήχθησαν επιτυχώς');
+        } catch {
+          showToast('Μη έγκυρο αρχείο JSON');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Close modals on backdrop click
+    ['archiveModal', 'sectorsModal', 'calExportModal', 'syncModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Theme
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('sunIcon').classList.toggle('hidden', !dark);
+      document.getElementById('moonIcon').classList.toggle('hidden', dark);
+      localStorage.setItem('tasks_thanou_theme', dark ? 'dark' : 'light');
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // ---------- Init ----------
+    const savedTheme = localStorage.getItem('tasks_thanou_theme');
+    applyTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+    loadLocal();
+    render();
+    pullCloud();
+  </script>
+</body>
+</html>
