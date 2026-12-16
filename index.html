@@ -41,15 +41,15 @@
     }
     .task-completing { animation: taskOut 0.24s ease forwards; pointer-events: none; }
 
-    /* Notebook / Diary Paper Style */
+    /* Notebook / Diary Paper Style (34px dense lines) */
     .notebook-paper {
       background-color: #fffdf7;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 43px,
-        rgba(148, 163, 184, 0.28) 43px,
-        rgba(148, 163, 184, 0.28) 44px
+        transparent 33px,
+        rgba(148, 163, 184, 0.26) 33px,
+        rgba(148, 163, 184, 0.26) 34px
       );
       position: relative;
     }
@@ -58,22 +58,22 @@
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 43px,
-        rgba(71, 85, 105, 0.35) 43px,
-        rgba(71, 85, 105, 0.35) 44px
+        transparent 33px,
+        rgba(71, 85, 105, 0.32) 33px,
+        rgba(71, 85, 105, 0.32) 34px
       );
     }
     .notebook-margin {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 44px;
+      left: 42px;
       width: 1px;
-      background-color: rgba(244, 63, 94, 0.35);
+      background-color: rgba(244, 63, 94, 0.32);
       pointer-events: none;
     }
     .dark .notebook-margin {
-      background-color: rgba(244, 63, 94, 0.22);
+      background-color: rgba(244, 63, 94, 0.2);
     }
   </style>
 </head>
@@ -631,29 +631,64 @@
       `;
     }
 
-    // Notebook-styled task row for the Calendar Day view
+    // Notebook-styled task row for the Calendar Day view (compact 34px lines, 17px diary font)
     function renderDiaryTaskRow(task) {
       const sector = getSector(task.sectorId);
       const col = getColor(sector.color);
       return `
-        <div class="task-row group flex items-center gap-3 min-h-[44px] py-1.5 pr-3 pl-14">
-          <button data-complete="${task.id}" title="Ολοκλήρωση" class="w-4 h-4 rounded-full border-2 border-slate-400/70 dark:border-slate-500 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950 shrink-0 transition"></button>
-          ${task.time ? `<span class="font-diary italic text-base font-semibold text-slate-500 dark:text-slate-400 w-12 shrink-0">${task.time}</span>` : ''}
-          <p class="flex-1 font-diary italic text-[21px] leading-snug text-slate-800 dark:text-slate-100 break-words">${escapeHtml(task.title)}</p>
+        <div class="task-row group flex items-center gap-2.5 min-h-[34px] py-0.5 pr-3 pl-[54px]">
+          <button data-complete="${task.id}" title="Ολοκλήρωση" class="w-3.5 h-3.5 rounded-full border-2 border-slate-400/70 dark:border-slate-500 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950 shrink-0 transition"></button>
+          ${task.time ? `<span class="font-diary italic text-sm font-semibold text-slate-500 dark:text-slate-400 w-10 shrink-0">${task.time}</span>` : ''}
+          <p class="flex-1 font-diary italic text-[17px] leading-snug text-slate-800 dark:text-slate-100 break-words">${escapeHtml(task.title)}</p>
           <span class="inline-flex items-center gap-1 text-[10px] font-sans font-medium px-2 py-0.5 rounded-full ${col.soft} shrink-0">
             <span class="w-1.5 h-1.5 rounded-full ${col.dot}"></span>${escapeHtml(sector.name)}
           </span>
           <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
-            <button data-cal="${task.id}" title="Προσθήκη στο Calendar" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400">
+            <button data-cal="${task.id}" title="Προσθήκη στο Calendar" class="p-1 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
               </svg>
             </button>
-            <button data-del="${task.id}" title="Διαγραφή" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500">
+            <button data-del="${task.id}" title="Διαγραφή" class="p-1 rounded-lg text-slate-400 hover:text-rose-500">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Dedicated clean card for the Weekly Planner columns (no cramped text wrapping)
+    function renderWeekTaskItem(task) {
+      const sector = getSector(task.sectorId);
+      const col = getColor(sector.color);
+      return `
+        <div class="task-row group px-2 py-1.5 rounded-lg bg-white/85 dark:bg-slate-900/85 border border-amber-200/60 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition shadow-2xs">
+          <div class="flex items-start gap-2">
+            <button data-complete="${task.id}" title="Ολοκλήρωση" class="mt-1 w-3.5 h-3.5 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:border-emerald-500 shrink-0 transition"></button>
+            <p class="flex-1 font-diary italic text-[16px] leading-snug text-slate-800 dark:text-slate-100 break-words">${escapeHtml(task.title)}</p>
+          </div>
+          <div class="flex items-center justify-between gap-1 mt-1.5 pl-5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="inline-flex items-center gap-1 text-[10px] font-sans font-medium px-1.5 py-0.5 rounded-md ${col.soft} truncate">
+                <span class="w-1.5 h-1.5 rounded-full ${col.dot} shrink-0"></span>
+                <span class="truncate">${escapeHtml(sector.name)}</span>
+              </span>
+              ${task.time ? `<span class="text-[10px] font-sans text-slate-400 shrink-0">${task.time}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+              <button data-cal="${task.id}" title="Calendar" class="p-0.5 rounded text-slate-400 hover:text-sky-600">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                </svg>
+              </button>
+              <button data-del="${task.id}" title="Διαγραφή" class="p-0.5 rounded text-slate-400 hover:text-rose-500">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -780,33 +815,33 @@
         calBody = `
           <div class="max-w-3xl mx-auto rounded-2xl border border-amber-200/70 dark:border-slate-800 shadow-sm overflow-hidden bg-[#fffdf7] dark:bg-[#111827]">
             <!-- Diary Page Header -->
-            <div class="px-6 sm:px-8 pt-6 pb-4 border-b-2 border-slate-200/80 dark:border-slate-800 flex items-end justify-between gap-4">
-              <div class="flex items-baseline gap-3.5">
-                <span class="font-diary text-5xl font-bold leading-none text-slate-800 dark:text-slate-100">${dayNum}</span>
+            <div class="px-6 sm:px-8 pt-5 pb-3.5 border-b-2 border-slate-200/80 dark:border-slate-800 flex items-end justify-between gap-4">
+              <div class="flex items-baseline gap-3">
+                <span class="font-diary text-4xl font-bold leading-none text-slate-800 dark:text-slate-100">${dayNum}</span>
                 <div>
-                  <p class="font-diary italic text-2xl font-semibold capitalize leading-tight text-slate-800 dark:text-slate-100">${weekdayFull}</p>
-                  <p class="font-diary text-sm capitalize text-slate-500 dark:text-slate-400">${monthYear}</p>
+                  <p class="font-diary italic text-xl font-semibold capitalize leading-tight text-slate-800 dark:text-slate-100">${weekdayFull}</p>
+                  <p class="font-diary text-xs capitalize text-slate-500 dark:text-slate-400">${monthYear}</p>
                 </div>
               </div>
               <span class="font-diary italic text-sm text-slate-400">${dayTasks.length} σημειώσεις</span>
             </div>
 
             <!-- Quick Add on Paper -->
-            <form id="calDayQuickAdd" class="px-4 sm:px-6 py-3 bg-amber-50/40 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <form id="calDayQuickAdd" class="px-4 sm:px-6 py-2.5 bg-amber-50/40 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap sm:flex-nowrap items-center gap-2">
               <select name="sectorId" class="text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 ${state.sectors.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
               </select>
-              <input name="title" type="text" placeholder="Γράψε μια υποχρέωση για σήμερα..." autocomplete="off" class="flex-1 min-w-[160px] bg-transparent font-diary italic text-lg px-2 py-0.5 focus:outline-none placeholder:text-slate-400" />
+              <input name="title" type="text" placeholder="Γράψε μια υποχρέωση για σήμερα..." autocomplete="off" class="flex-1 min-w-[160px] bg-transparent font-diary italic text-base px-2 py-0.5 focus:outline-none placeholder:text-slate-400" />
               <input name="time" type="time" class="text-xs px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
               <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium">Προσθήκη</button>
             </form>
 
-            <!-- Lined Notebook Body -->
-            <div class="notebook-paper min-h-[308px] pb-6">
+            <!-- Lined Notebook Body (16 lines) -->
+            <div class="notebook-paper min-h-[544px] pb-6">
               <div class="notebook-margin"></div>
               ${dayTasks.length
                 ? dayTasks.map(t => renderDiaryTaskRow(t)).join('')
-                : `<div class="pl-14 pr-6 pt-3 font-diary italic text-lg text-slate-400 dark:text-slate-500">Λευκή σελίδα — καμία προγραμματισμένη υποχρέωση για αυτή τη μέρα.</div>`
+                : `<div class="pl-[54px] pr-6 pt-2 font-diary italic text-base text-slate-400 dark:text-slate-500">Λευκή σελίδα — καμία προγραμματισμένη υποχρέωση για αυτή τη μέρα.</div>`
               }
             </div>
           </div>
@@ -815,7 +850,7 @@
         const mon = getMonday(state.calendarDate);
         const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
         calBody = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
             ${days.map(ymd => {
               const dObj = parseYMD(ymd);
               const isToday = ymd === todayYMD;
@@ -823,13 +858,13 @@
                 .filter(t => t.date === ymd)
                 .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
               return `
-                <div class="rounded-2xl border ${isToday ? 'border-sky-300 dark:border-sky-700 bg-sky-50/30 dark:bg-sky-950/20' : 'border-amber-200/70 dark:border-slate-800 bg-[#fffdf7] dark:bg-slate-900/60'} p-3 min-h-[180px] flex flex-col">
-                  <button data-goto-day="${ymd}" class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-slate-200/70 dark:border-slate-800 text-left group">
-                    <span class="font-diary italic text-base font-semibold capitalize ${isToday ? 'text-sky-600 dark:text-sky-400' : 'text-slate-600 dark:text-slate-300'}">${dObj.toLocaleDateString('el-GR', { weekday: 'short' })}</span>
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center font-diary text-sm font-bold ${isToday ? 'bg-sky-600 text-white' : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800'}">${dObj.getDate()}</span>
+                <div class="rounded-2xl border overflow-hidden flex flex-col shadow-2xs ${isToday ? 'border-sky-400/80 dark:border-sky-600' : 'border-amber-200/80 dark:border-slate-800'} bg-[#fffdf7] dark:bg-[#111827]">
+                  <button data-goto-day="${ymd}" class="px-3 py-2.5 border-b ${isToday ? 'border-sky-200/80 dark:border-sky-800/80 bg-sky-50/60 dark:bg-sky-950/40' : 'border-amber-200/60 dark:border-slate-800 bg-amber-50/40 dark:bg-slate-900/50'} flex items-center justify-between text-left group transition">
+                    <span class="font-diary italic text-base font-semibold capitalize ${isToday ? 'text-sky-700 dark:text-sky-300' : 'text-slate-700 dark:text-slate-200'}">${dObj.toLocaleDateString('el-GR', { weekday: 'short' })}</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center font-diary text-sm font-bold ${isToday ? 'bg-sky-600 text-white' : 'text-slate-600 dark:text-slate-300 group-hover:bg-slate-200/60 dark:group-hover:bg-slate-800'}">${dObj.getDate()}</span>
                   </button>
-                  <div class="space-y-1.5 flex-1">
-                    ${list.map(t => renderTaskItem(t, { showSectorBadge: true, compact: true })).join('')}
+                  <div class="notebook-paper min-h-[476px] p-2 space-y-2 flex-1">
+                    ${list.map(t => renderWeekTaskItem(t)).join('')}
                   </div>
                 </div>
               `;
