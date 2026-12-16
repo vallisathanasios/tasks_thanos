@@ -8,16 +8,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Tasks Θάνου" />
   <title>Tasks Θάνου</title>
+
+  <!-- App Icon (Favicon & Mobile Shortcut) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='14' y='12' width='36' height='40' rx='6' fill='none' stroke='%23f8fafc' stroke-width='3'/%3E%3Cpath d='M22 25l4 4 8-8' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='22' y1='38' x2='42' y2='38' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='22' y1='45' x2='35' y2='45' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='14' y='12' width='36' height='40' rx='6' fill='none' stroke='%23f8fafc' stroke-width='3'/%3E%3Cpath d='M22 25l4 4 8-8' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='22' y1='38' x2='42' y2='38' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='22' y1='45' x2='35' y2='45' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            diary: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          },
         },
       },
     };
@@ -32,6 +40,41 @@
       100% { opacity: 0; transform: translateX(14px) scale(0.98); }
     }
     .task-completing { animation: taskOut 0.24s ease forwards; pointer-events: none; }
+
+    /* Notebook / Diary Paper Style */
+    .notebook-paper {
+      background-color: #fffdf7;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 43px,
+        rgba(148, 163, 184, 0.28) 43px,
+        rgba(148, 163, 184, 0.28) 44px
+      );
+      position: relative;
+    }
+    .dark .notebook-paper {
+      background-color: #111827;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 43px,
+        rgba(71, 85, 105, 0.35) 43px,
+        rgba(71, 85, 105, 0.35) 44px
+      );
+    }
+    .notebook-margin {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 44px;
+      width: 1px;
+      background-color: rgba(244, 63, 94, 0.35);
+      pointer-events: none;
+    }
+    .dark .notebook-margin {
+      background-color: rgba(244, 63, 94, 0.22);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
@@ -40,9 +83,13 @@
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        <!-- App Icon -->
+        <div class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="1.8" />
+            <path d="M8 9.5l2 2 4.5-4.5" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="8" y1="15" x2="16" y2="15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.65" />
+            <line x1="8" y1="18" x2="13" y2="18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.65" />
           </svg>
         </div>
         <h1 class="font-semibold text-base tracking-tight truncate">Tasks Θάνου</h1>
@@ -246,7 +293,7 @@
       tasks: [],
       view: 'focus',
       activeSectorId: 'nemo',
-      calendarMode: 'week',
+      calendarMode: 'day', // Προεπιλογή: Ημέρα
       calendarDate: toLocalYMD(new Date()),
       archiveFilter: 'all',
     };
@@ -319,9 +366,7 @@
 
     function getSupabaseHeaders(key, extra = {}) {
       const headers = { apikey: key, ...extra };
-      if (key.startsWith('eyJ')) {
-        headers.Authorization = `Bearer ${key}`;
-      }
+      if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
       return headers;
     }
 
@@ -331,7 +376,6 @@
         tasks: state.tasks,
         view: state.view,
         activeSectorId: state.activeSectorId,
-        calendarMode: state.calendarMode,
       }));
     }
 
@@ -351,7 +395,6 @@
           state.activeSectorId = state.sectors.some(s => s.id === parsed.activeSectorId)
             ? parsed.activeSectorId
             : state.sectors[0].id;
-          if (parsed.calendarMode) state.calendarMode = parsed.calendarMode;
         }
       } catch {}
     }
@@ -364,10 +407,7 @@
         const res = await fetch(`${base}/rest/v1/tasks_state?id=eq.thanos&select=data`, {
           headers: getSupabaseHeaders(cfg.key),
         });
-        if (!res.ok) {
-          updateCloudUI(false);
-          return { ok: false, status: res.status };
-        }
+        if (!res.ok) { updateCloudUI(false); return { ok: false, status: res.status }; }
         const rows = await res.json();
         updateCloudUI(true);
         if (rows[0]?.data) {
@@ -591,6 +631,34 @@
       `;
     }
 
+    // Notebook-styled task row for the Calendar Day view
+    function renderDiaryTaskRow(task) {
+      const sector = getSector(task.sectorId);
+      const col = getColor(sector.color);
+      return `
+        <div class="task-row group flex items-center gap-3 min-h-[44px] py-1.5 pr-3 pl-14">
+          <button data-complete="${task.id}" title="Ολοκλήρωση" class="w-4 h-4 rounded-full border-2 border-slate-400/70 dark:border-slate-500 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950 shrink-0 transition"></button>
+          ${task.time ? `<span class="font-diary italic text-base font-semibold text-slate-500 dark:text-slate-400 w-12 shrink-0">${task.time}</span>` : ''}
+          <p class="flex-1 font-diary italic text-[21px] leading-snug text-slate-800 dark:text-slate-100 break-words">${escapeHtml(task.title)}</p>
+          <span class="inline-flex items-center gap-1 text-[10px] font-sans font-medium px-2 py-0.5 rounded-full ${col.soft} shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full ${col.dot}"></span>${escapeHtml(sector.name)}
+          </span>
+          <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+            <button data-cal="${task.id}" title="Προσθήκη στο Calendar" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-400">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </button>
+            <button data-del="${task.id}" title="Διαγραφή" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderQuickAddForm(sectorId, { presetDate = '', compact = false } = {}) {
       const formId = `qa-${sectorId}-${Math.random().toString(36).slice(2, 6)}`;
       return `
@@ -689,9 +757,10 @@
       const unscheduled = activeTasks.filter(t => !t.date);
       const todayYMD = toLocalYMD(new Date());
       const isDay = state.calendarMode === 'day';
+      const curDateObj = parseYMD(state.calendarDate);
 
       let headerLabel = isDay
-        ? parseYMD(state.calendarDate).toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' })
+        ? curDateObj.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' })
         : (() => {
             const mon = getMonday(state.calendarDate);
             const sun = addDays(mon, 6);
@@ -704,20 +773,40 @@
           .filter(t => t.date === state.calendarDate)
           .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 
+        const dayNum = curDateObj.getDate();
+        const weekdayFull = curDateObj.toLocaleDateString('el-GR', { weekday: 'long' });
+        const monthYear = curDateObj.toLocaleDateString('el-GR', { month: 'long', year: 'numeric' });
+
         calBody = `
-          <div class="space-y-4">
-            <form id="calDayQuickAdd" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
-              <select name="sectorId" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="max-w-3xl mx-auto rounded-2xl border border-amber-200/70 dark:border-slate-800 shadow-sm overflow-hidden bg-[#fffdf7] dark:bg-[#111827]">
+            <!-- Diary Page Header -->
+            <div class="px-6 sm:px-8 pt-6 pb-4 border-b-2 border-slate-200/80 dark:border-slate-800 flex items-end justify-between gap-4">
+              <div class="flex items-baseline gap-3.5">
+                <span class="font-diary text-5xl font-bold leading-none text-slate-800 dark:text-slate-100">${dayNum}</span>
+                <div>
+                  <p class="font-diary italic text-2xl font-semibold capitalize leading-tight text-slate-800 dark:text-slate-100">${weekdayFull}</p>
+                  <p class="font-diary text-sm capitalize text-slate-500 dark:text-slate-400">${monthYear}</p>
+                </div>
+              </div>
+              <span class="font-diary italic text-sm text-slate-400">${dayTasks.length} σημειώσεις</span>
+            </div>
+
+            <!-- Quick Add on Paper -->
+            <form id="calDayQuickAdd" class="px-4 sm:px-6 py-3 bg-amber-50/40 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <select name="sectorId" class="text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 ${state.sectors.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
               </select>
-              <input name="title" type="text" placeholder="Προσθήκη για ${formatGreekDate(state.calendarDate)}..." class="flex-1 min-w-[160px] bg-transparent text-sm px-1.5 py-1 focus:outline-none" />
-              <input name="time" type="time" class="text-xs px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <input name="title" type="text" placeholder="Γράψε μια υποχρέωση για σήμερα..." autocomplete="off" class="flex-1 min-w-[160px] bg-transparent font-diary italic text-lg px-2 py-0.5 focus:outline-none placeholder:text-slate-400" />
+              <input name="time" type="time" class="text-xs px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
               <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium">Προσθήκη</button>
             </form>
-            <div class="space-y-2">
+
+            <!-- Lined Notebook Body -->
+            <div class="notebook-paper min-h-[308px] pb-6">
+              <div class="notebook-margin"></div>
               ${dayTasks.length
-                ? dayTasks.map(t => renderTaskItem(t, { showSectorBadge: true })).join('')
-                : `<div class="text-center py-12 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">Καμία προγραμματισμένη υποχρέωση για αυτή τη μέρα.</div>`
+                ? dayTasks.map(t => renderDiaryTaskRow(t)).join('')
+                : `<div class="pl-14 pr-6 pt-3 font-diary italic text-lg text-slate-400 dark:text-slate-500">Λευκή σελίδα — καμία προγραμματισμένη υποχρέωση για αυτή τη μέρα.</div>`
               }
             </div>
           </div>
@@ -734,10 +823,10 @@
                 .filter(t => t.date === ymd)
                 .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
               return `
-                <div class="rounded-2xl border ${isToday ? 'border-sky-300 dark:border-sky-700 bg-sky-50/30 dark:bg-sky-950/20' : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60'} p-3 min-h-[160px] flex flex-col">
-                  <button data-goto-day="${ymd}" class="flex items-center justify-between mb-2.5 text-left group">
-                    <span class="text-xs font-medium capitalize ${isToday ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500'}">${dObj.toLocaleDateString('el-GR', { weekday: 'short' })}</span>
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${isToday ? 'bg-sky-600 text-white' : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800'}">${dObj.getDate()}</span>
+                <div class="rounded-2xl border ${isToday ? 'border-sky-300 dark:border-sky-700 bg-sky-50/30 dark:bg-sky-950/20' : 'border-amber-200/70 dark:border-slate-800 bg-[#fffdf7] dark:bg-slate-900/60'} p-3 min-h-[180px] flex flex-col">
+                  <button data-goto-day="${ymd}" class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-slate-200/70 dark:border-slate-800 text-left group">
+                    <span class="font-diary italic text-base font-semibold capitalize ${isToday ? 'text-sky-600 dark:text-sky-400' : 'text-slate-600 dark:text-slate-300'}">${dObj.toLocaleDateString('el-GR', { weekday: 'short' })}</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center font-diary text-sm font-bold ${isToday ? 'bg-sky-600 text-white' : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800'}">${dObj.getDate()}</span>
                   </button>
                   <div class="space-y-1.5 flex-1">
                     ${list.map(t => renderTaskItem(t, { showSectorBadge: true, compact: true })).join('')}
@@ -760,7 +849,7 @@
               <button id="calNextBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
               </button>
-              <h2 class="ml-1 text-sm sm:text-base font-semibold capitalize">${headerLabel}</h2>
+              <h2 class="ml-1 font-diary italic text-xl sm:text-2xl font-semibold capitalize">${headerLabel}</h2>
             </div>
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium">
               <button data-calmode="day" class="px-3 py-1 rounded-lg transition ${isDay ? 'bg-white dark:bg-slate-900 shadow-2xs' : 'text-slate-500'}">Ημέρα</button>
@@ -878,11 +967,11 @@
         const el = document.getElementById(target.dataset.toggleDate);
         if (el) { el.classList.toggle('hidden'); el.classList.toggle('flex'); }
       }
-      else if (target.dataset.calmode) { state.calendarMode = target.dataset.calmode; saveLocal(); render(); }
+      else if (target.dataset.calmode) { state.calendarMode = target.dataset.calmode; render(); }
       else if (target.id === 'calPrevBtn') { state.calendarDate = addDays(state.calendarDate, state.calendarMode === 'day' ? -1 : -7); render(); }
       else if (target.id === 'calNextBtn') { state.calendarDate = addDays(state.calendarDate, state.calendarMode === 'day' ? 1 : 7); render(); }
       else if (target.id === 'calTodayBtn') { state.calendarDate = toLocalYMD(new Date()); render(); }
-      else if (target.dataset.gotoDay) { state.calendarDate = target.dataset.gotoDay; state.calendarMode = 'day'; saveLocal(); render(); }
+      else if (target.dataset.gotoDay) { state.calendarDate = target.dataset.gotoDay; state.calendarMode = 'day'; render(); }
       else if (target.dataset.close) { closeModal(target.dataset.close); }
       else if (target.dataset.archFilter) { state.archiveFilter = target.dataset.archFilter; renderArchive(); }
       else if (target.dataset.restore) { restoreTask(target.dataset.restore); }
